@@ -80,3 +80,28 @@ assert<IsNullable<string>>(true); // string is not nullable
 ```
 npm install --save-dev conditional-type-checks
 ```
+
+## Running Tests
+
+Type assertions are checked by the TypeScript compiler. With TypeScript installed in your npm project, include a test file in your `tsconfig.json` and run `npx tsc --noEmit`. For Deno, use the Deno import shown above and run `deno check` on your test file.
+
+For example, a test file can use TypeScript's `Parameters` utility type to check a function's parameter types:
+
+```ts
+import type { AssertTrue, IsExact } from "conditional-type-checks";
+
+declare function greet(name: string): string;
+
+type _test = AssertTrue<IsExact<Parameters<typeof greet>, [string]>>;
+```
+
+### Failure Assertions
+
+Use `// @ts-expect-error` immediately before a line that should cause a compile error. If the compiler no longer reports an error on that line, it will report the directive as unused.
+
+For example, add this to the test file above:
+
+```ts
+// @ts-expect-error: greet takes a string, not a number.
+type _failure = AssertTrue<IsExact<Parameters<typeof greet>, [number]>>;
+```
